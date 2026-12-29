@@ -15,12 +15,13 @@ use Illuminate\View\View;
 class StockMovementController extends Controller
 {
     //
+    // app/Http/Controllers/StockMovementController.php
     public function index(Request $request): View
     {
         $userId = $request->user()->id;
 
         $type = $request->query('type');
-        if (!in_array($type, ['in', 'out'], true)) {
+        if (! in_array($type, ['in', 'out'], true)) {
             $type = null;
         }
 
@@ -31,13 +32,25 @@ class StockMovementController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'unit']);
 
-        $validItemId = $items->firstWhere('id', (int)$itemId)?->id;
+        $validItemId = $items->firstWhere('id', (int) $itemId)?->id;
 
-        $movements = StockMovement::query()
-            ->with('item')
+        $filteredQuery = StockMovement::query()
             ->whereHas('item', fn($query) => $query->where('user_id', $userId))
             ->when($type, fn($query) => $query->where('type', $type))
-            ->when($validItemId, fn($query) => $query->where('item_id', $validItemId))
+            ->when($validItemId, fn($query) => $query->where('item_id', $validItemId));
+
+        $summary = (clone $filteredQuery)
+            ->selectRaw("
+            COUNT(*) as total_count,
+            COALESCE(SUM(CASE WHEN type = 'in' THEN quantity ELSE 0 END), 0) as total_in,
+            COALESCE(SUM(CASE WHEN type = 'out' THEN quantity ELSE 0 END), 0) as total_out,
+            SUM(CASE WHEN type = 'in' THEN 1 ELSE 0 END) as count_in,
+            SUM(CASE WHEN type = 'out' THEN 1 ELSE 0 END) as count_out
+        ")
+            ->first();
+
+        $movements = (clone $filteredQuery)
+            ->with('item')
             ->orderByDesc('moved_at')
             ->orderByDesc('id')
             ->paginate(15)
@@ -48,6 +61,7 @@ class StockMovementController extends Controller
             'items' => $items,
             'selectedType' => $type,
             'selectedItemId' => $validItemId,
+            'summary' => $summary,
         ]);
     }
     public function store(StoreStockMovementRequest $request, Item $item): RedirectResponse

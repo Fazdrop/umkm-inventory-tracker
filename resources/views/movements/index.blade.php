@@ -51,6 +51,32 @@
         </div>
     </form>
 
+    {{-- resources/views/movements/index.blade.php --}}
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium uppercase text-stone-500">Total Transaksi (Filter Aktif)</p>
+            <p class="mt-1 text-2xl font-semibold text-stone-900">
+                {{ $summary?->total_count ?? 0 }}
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium uppercase text-emerald-700">Total Masuk (in)</p>
+            <p class="mt-1 text-2xl font-semibold text-emerald-800">
+                +{{ number_format((float) ($summary?->total_in ?? 0), 2) }}
+            </p>
+            <p class="mt-0.5 text-xs text-stone-500">{{ $summary?->count_in ?? 0 }} transaksi</p>
+        </div>
+
+        <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-medium uppercase text-rose-700">Total Keluar (out)</p>
+            <p class="mt-1 text-2xl font-semibold text-rose-800">
+                -{{ number_format((float) ($summary?->total_out ?? 0), 2) }}
+            </p>
+            <p class="mt-0.5 text-xs text-stone-500">{{ $summary?->count_out ?? 0 }} transaksi</p>
+        </div>
+    </div>
+
     {{-- Tabel riwayat --}}
     <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         @if ($movements->isEmpty())
