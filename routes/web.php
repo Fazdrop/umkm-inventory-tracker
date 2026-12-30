@@ -13,6 +13,8 @@ Route::get('/', function () {
 });
 
 Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
     Route::get('/register', [AuthController::class, 'showregister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register');
 
@@ -23,7 +25,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('items/{item}/movements', [StockMovementController::class, 'store'])
         ->name('items.movements.store');
-    Route::get('movements',[StockMovementController::class, 'index'])->name('movements.index');
+    Route::get('movements', [StockMovementController::class, 'index'])->name('movements.index');
     Route::resource('items', ItemController::class);
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
